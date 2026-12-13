@@ -62,7 +62,7 @@ The game must be closed: while it runs, the files are locked.
 3. Start the game through VISE. `vise.log` (next to the runner) should show:
 
    ```
-   vise_trailer: 0.4.4 loaded, 0 trailers owned
+   vise_trailer: 0.4.5 loaded, 0 trailers owned
    vise_trailer: story save load 0: 0 trailers
    ```
 
@@ -76,7 +76,7 @@ Close the game first.
    file replaces them, and you put your values back in `SETTINGS` afterwards.
 2. From the new release zip, copy `packages\vise_trailer\` over your VISE `bin\packages\vise_trailer\` folder and
    replace it (the whole one folder, plugin included).
-3. Start the game through VISE. `vise.log` shows the new version (`vise_trailer: 0.4.4 loaded`).
+3. Start the game through VISE. `vise.log` shows the new version (`vise_trailer: 0.4.5 loaded`).
 
 Your trailers are kept: they live in your story saves (VISE 0.5.0) or in `bin\scripts\.data\vise_trailer.json`.
 Do not delete the `.data` folder. The first start of 0.4.0 or later moves trailers from `.data` into the save
@@ -86,7 +86,7 @@ Coming from 0.4.3: copy the package folder over. The old loose files can stay: t
 VISE ignores the flat `bin\scripts\vise_trailer.luau` (and logs it) and does not load a same-named flat
 `bin\plugins\vise-trailer-cash.asi`. The other old files are unused; delete them for a clean folder. The
 plugin is now inside the package (`packages\vise_trailer\plugins\vise-trailer-cash.asi`, 0.5.1). The app
-0.4.4 and the plugin 0.5.1 only work together: with the old plugin nothing is bought or sold.
+0.4.5 and the plugin 0.5.1 only work together: with the old plugin nothing is bought or sold.
 
 Coming from 0.3.x, also:
 
@@ -94,7 +94,8 @@ Coming from 0.3.x, also:
   0.4.0 the app runs but cannot buy or sell.
 - Replace `packages\vise_trailer\plugins\vise-trailer-cash.asi`: 0.3.x booked on your cash, 0.4.x books on your bank account the
   way the game does.
-- Since 0.4.3 every trailer costs ten times as much. Selling pays back 80 % of today's price.
+- Since 0.4.3 trailers cost ten times as much; since 0.4.5 they cost one third of their 0.4.4 price,
+  rounded down to whole dollars. Selling pays back 80 % of today's price.
 
 ## Uninstall
 

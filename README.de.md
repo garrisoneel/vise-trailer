@@ -182,7 +182,7 @@ nächsten Spielstart in der ersten Sprache.
 
 Ein Trailer kostet seinen Preis (`charge_money`, Standard an), abgebucht **vom Buckme-Konto**
 (das ganze Buckme-Konto). Verkaufen bringt 80 % des Preises zurück aufs Konto
-(`Core.SELL_SHARE`); die Verkaufsfrage nennt den Betrag („Ja, für $12.000 verkaufen“).
+(`Core.SELL_SHARE`); die Verkaufsfrage nennt den Betrag („Ja, für $4.000 verkaufen“).
 
 Seit 0.4.2 bucht das Spiel selbst, über das Plugin **vise-trailer-cash** (`plugin/`,
 `packages\vise_trailer\plugins\vise-trailer-cash.asi`): Es nimmt das Geld so vom Konto bzw. legt es so drauf, wie das Spiel
@@ -292,7 +292,7 @@ Die Mod zeichnet mit den Sprites des Spiels und braucht dafür das VISE-Overlay 
 Im `vise.log` sollte danach stehen:
 
 ```
-vise_trailer: 0.4.4 loaded, 0 trailers owned
+vise_trailer: 0.4.5 loaded, 0 trailers owned
 vise_trailer: story save load 0: 0 trailers
 ui_kit: drawing with game (game sprites)
 vise_trailer: phone icon added
@@ -308,7 +308,7 @@ Spiel vorher schließen (laufend sind die Dateien gesperrt).
    neue Datei überschreibt sie; trage deine Werte danach wieder oben in `SETTINGS` ein.
 2. Aus dem neuen Release-Zip den Ordner `packages\vise_trailer\` über deinen VISE-`bin\packages\vise_trailer\`
    kopieren und ihn ersetzen (der ganze eine Ordner, Plugin eingeschlossen).
-3. Spiel über VISE starten; im `vise.log` steht die neue Version (`vise_trailer: 0.4.4 loaded`).
+3. Spiel über VISE starten; im `vise.log` steht die neue Version (`vise_trailer: 0.4.5 loaded`).
 
 Deine Trailer bleiben: Sie stehen im Spielstand (VISE 0.5.0) bzw. in `bin\scripts\.data\vise_trailer.json`;
 den Ordner `.data` nicht löschen. Beim ersten Start ab 0.4.0 wandern Trailer aus `.data` einmal in den
@@ -317,7 +317,7 @@ geladenen Spielstand.
 Von 0.4.3: den Paketordner kopieren. Die alten losen Dateien können liegen bleiben: der Paketordner
 gewinnt, VISE ignoriert `bin\scripts\vise_trailer.luau` (und schreibt es ins Log) und lädt ein
 gleichnamiges flaches `bin\plugins\vise-trailer-cash.asi` nicht; die übrigen alten Dateien werden nicht
-mehr benutzt. Das Plugin liegt jetzt im Ordner (0.5.1); App 0.4.4 und Plugin 0.5.1 gehören zusammen,
+mehr benutzt. Das Plugin liegt jetzt im Ordner (0.5.1); App 0.4.5 und Plugin 0.5.1 gehören zusammen,
 mit dem alten Plugin wird nichts gekauft oder verkauft.
 
 Von 0.3.x auf 0.4.x zusätzlich:
@@ -327,7 +327,8 @@ Von 0.3.x auf 0.4.x zusätzlich:
   verkaufen.
 - Das Plugin `vise-trailer-cash.asi` muss ersetzt werden: 0.3.x buchte aufs Bargeld, 0.4.x bucht wie das
   Spiel aufs Konto.
-- Seit 0.4.3 kosten alle Trailer das Zehnfache. Verkaufen bringt 80 % des **heutigen** Preises.
+- Seit 0.4.3 kosten alle Trailer das Zehnfache; seit 0.4.5 ein Drittel ihres 0.4.4-Preises,
+  abgerundet auf ganze Dollar. Verkaufen bringt 80 % des **heutigen** Preises.
 - Liegt aus einem Testbuild noch `bin\scripts\lib\vise_trailer_buckme.png` herum: löschen, es wird nicht
   mehr gebraucht.
 
