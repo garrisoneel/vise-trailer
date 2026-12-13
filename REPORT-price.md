@@ -58,8 +58,12 @@ Linux build of `tests/luau_runner.cpp` was linked against the Luau libraries bui
 
 ```
 g++ -std=c++20 -O2 -I third_party/luau/VM/include -I third_party/luau/Compiler/include \
-    tests/luau_runner.cpp -Wl,--start-group /tmp/luau-cli/libLuau.*.a -Wl,--end-group \
-    -o /tmp/luau_runner
+    tests/luau_runner.cpp -Wl,--start-group \
+    /tmp/luau-cli/libLuau.Ast.a /tmp/luau-cli/libLuau.Bytecode.a \
+    /tmp/luau-cli/libLuau.CodeGen.a /tmp/luau-cli/libLuau.Common.a \
+    /tmp/luau-cli/libLuau.Compiler.a /tmp/luau-cli/libLuau.Config.a \
+    /tmp/luau-cli/libLuau.Inliner.a /tmp/luau-cli/libLuau.Require.a \
+    /tmp/luau-cli/libLuau.VM.a -Wl,--end-group -o /tmp/luau_runner
 /tmp/luau_runner tests/core_test.luau --package packages/vise_trailer tests/lib
 /tmp/luau_runner tests/flow_test.luau --package packages/vise_trailer tests/lib
 ```
