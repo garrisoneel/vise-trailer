@@ -24,7 +24,11 @@ do
         seen[e.hash] = true
         check(#e.name > 0 and #e.name <= Core.MAX_NAME_BYTES, "catalog name length: " .. e.model)
         check(e.price > 0, "catalog price: " .. e.model)
+        check(e.price == math.floor(e.list_price / 3), "catalog price is one third: " .. e.model)
     end
+    check(Core.PRICE_DIVISOR == 3, "the price cut is one third")
+    local boat = Core.catalog_entry("0xC6046E50D9AAB079")
+    check(boat ~= nil and boat.price == 11666, "boat trailer: $35,000 cut to $11,666")
     check(#Core.CATALOG <= Core.MAX_ROWS - 1, "catalog fits one list menu with a back row")
     check(Core.catalog_entry("0xc6046e50d9aab079") ~= nil, "catalog lookup is case-insensitive")
     check(Core.catalog_entry("0x1") == nil, "unknown hash")

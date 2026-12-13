@@ -6,7 +6,7 @@
 
 local Core = {}
 
-Core.VERSION = "0.4.4"
+Core.VERSION = "0.4.5"
 Core.SAVE_VERSION = 1
 Core.MAX_OWNED = 10 -- the owned list must fit one list menu (12 rows) with room for "back"
 Core.MAX_ROWS = 12 -- the game's list menu, as list_menu_helpers allows it
@@ -16,7 +16,8 @@ export type CatalogEntry = {
     model: string, -- model name, for the log
     hash: string, -- 64-bit model hash as "0x%016X" (what natives take)
     name: string, -- shown in the menu
-    price: number,
+    list_price: number, -- the 0.4.4 list price, before the cut
+    price: number, -- buying price: floor(list_price / Core.PRICE_DIVISOR)
 }
 
 export type Trailer = {
@@ -31,18 +32,27 @@ export type Trailer = {
 
 -- Trailer models of GTA VI 1.0.2.1. Hashes are the game's 64-bit model hashes
 -- (MurmurHash3 x64 low half of the lower-case name), the same as vise-menu's catalog.
+-- 0.4.5: one third of the 0.4.4 list prices, rounded down to whole dollars. Each entry keeps
+-- its list price; `price` is derived from it once, so the shop, the purchase charge and the
+-- 80 % sell-back (Core.SELL_SHARE) all use the same reduced number.
+Core.PRICE_DIVISOR = 3
+local function entry(model: string, hash: string, name: string, list_price: number): CatalogEntry
+    return { model = model, hash = hash, name = name, list_price = list_price,
+        price = math.floor(list_price / Core.PRICE_DIVISOR) }
+end
+
 Core.CATALOG = {
-    { model = "trailersmall", hash = "0x7D26ACDBD3BCB481", name = "Kleiner Anhänger", price = 15000 },
-    { model = "trailermotorbike", hash = "0xDDAEB6DEB3F0CBDA", name = "Motorradanhänger", price = 25000 },
-    { model = "trailerboats1", hash = "0xC6046E50D9AAB079", name = "Bootsanhänger", price = 35000 },
-    { model = "trailersmoker", hash = "0xFD51227D82ADB62F", name = "Grillanhänger", price = 45000 },
-    { model = "trailerfood", hash = "0xC7D11853C8F8DDBD", name = "Imbissanhänger", price = 60000 },
-    { model = "trailerlivestock", hash = "0x590D9A862B150F3B", name = "Viehanhänger", price = 70000 },
-    { model = "trailerbox", hash = "0x8AB3B730A31FA764", name = "Kofferauflieger", price = 80000 },
-    { model = "trailergooseneck", hash = "0x524EE43F28963650", name = "Schwanenhalsanhänger", price = 90000 },
-    { model = "trailertip", hash = "0x8FFF5E427EB5B1CE", name = "Kippauflieger", price = 95000 },
-    { model = "trailerfuel", hash = "0x4B07DB8965F39AB4", name = "Tankauflieger", price = 100000 },
-    { model = "trailercar", hash = "0x1AE7FB9402B19C09", name = "Autotransporter", price = 120000 },
+    entry("trailersmall", "0x7D26ACDBD3BCB481", "Kleiner Anhänger", 15000),
+    entry("trailermotorbike", "0xDDAEB6DEB3F0CBDA", "Motorradanhänger", 25000),
+    entry("trailerboats1", "0xC6046E50D9AAB079", "Bootsanhänger", 35000),
+    entry("trailersmoker", "0xFD51227D82ADB62F", "Grillanhänger", 45000),
+    entry("trailerfood", "0xC7D11853C8F8DDBD", "Imbissanhänger", 60000),
+    entry("trailerlivestock", "0x590D9A862B150F3B", "Viehanhänger", 70000),
+    entry("trailerbox", "0x8AB3B730A31FA764", "Kofferauflieger", 80000),
+    entry("trailergooseneck", "0x524EE43F28963650", "Schwanenhalsanhänger", 90000),
+    entry("trailertip", "0x8FFF5E427EB5B1CE", "Kippauflieger", 95000),
+    entry("trailerfuel", "0x4B07DB8965F39AB4", "Tankauflieger", 100000),
+    entry("trailercar", "0x1AE7FB9402B19C09", "Autotransporter", 120000),
 } :: { CatalogEntry }
 
 -- ------------------------------------------------------------------ languages

@@ -1131,6 +1131,7 @@ local BY_HASH: { [string]: string } = {
     ["0xA44F6468DBED263F"] = "ENTITY::GET_ENTITY_FORWARD_VECTOR",
 }
 local CORE = (__load_script("packages\\vise_trailer\\scripts\\lib\\core.luau", setmetatable({}, { __index = _G })))()
+CORE.set_language("de") -- the app's texts checked below are German
 do
     for name, hash in CORE.NATIVE_HASH do
         assert(BY_HASH[hash] == nil or BY_HASH[hash] == name, "one name per hash")
@@ -1518,6 +1519,10 @@ local function only_vehicle(hash: string): (string?, any)
 end
 
 local BOAT = "0xC6046E50D9AAB079" -- catalog row 3
+local BOAT_PRICE = CORE.CATALOG[3].price
+local BOAT_REFUND = math.floor(BOAT_PRICE * CORE.SELL_SHARE)
+local SMALL_PRICE = CORE.CATALOG[1].price
+local SMALL_REFUND = math.floor(SMALL_PRICE * CORE.SELL_SHARE)
 
 -- ------------------------------------------------------------------ the run
 
@@ -1625,12 +1630,12 @@ check(W.blocked > blocked, "the phone's buttons are held while the app is open")
 
 -- 4. buy the boat trailer (third row of the shop) on foot, facing north
 pad("A")
-check(shown("Trailer kaufen") and shown("Bootsanhänger") and shown("$35.000") and shown_part("0/10"), "shop page drawn")
+check(shown("Trailer kaufen") and shown("Bootsanhänger") and shown(CORE.format_price(BOAT_PRICE)) and shown_part("0/10"), "shop page drawn")
 pad("DPAD_DOWN")
 pad("DPAD_DOWN")
 local hints_before_buy = #W.hints
 pad("A")
-check(W.cash == 500000 - 35000 and W.charges == 1 and W.pay_amount == 35000, "0.4.2: the game (the plugin) took the price from the account")
+check(W.cash == 500000 - BOAT_PRICE and W.charges == 1 and W.pay_amount == BOAT_PRICE, "0.4.2: the game (the plugin) took the price from the account")
 check(#saved() == 1 and saved()[1].hash == BOAT and W.disk.pay == nil, "paid: the purchase is saved, no request for a plugin")
 check(shown("Bootsanhänger wird geliefert.") and shown_part("1/10"), "the app says it's on its way")
 check(#W.hints == hints_before_buy, "no hint box while the app is open")
@@ -1795,14 +1800,14 @@ pad("DPAD_DOWN")
 pad("DPAD_DOWN")
 pad("A")
 pad("DPAD_DOWN")
-check(shown("Ja, für $28.000 verkaufen"), "the question says what selling pays back: 80 % of $35.000")
+check(shown("Ja, für " .. CORE.format_price(BOAT_REFUND) .. " verkaufen"), "the question says what selling pays back: 80 % of the price")
 local cash_before_sale = W.cash
-pad("A") -- "Ja, für $28.000 verkaufen"
+pad("A") -- "Ja, für ... verkaufen"
 seconds(1)
-check(W.cash == cash_before_sale + 28000 and W.pay_credit and W.disk.pay == nil, "0.4.2: the game (the plugin) put $28.000 back onto the account")
+check(W.cash == cash_before_sale + BOAT_REFUND and W.pay_credit and W.disk.pay == nil, "0.4.2: the game (the plugin) put the refund back onto the account")
 check(#vehicles_of(BOAT) == 0, "sold trailer leaves the world")
 check(#saved() == 0 and count(W.blips) == 0, "sold trailer leaves the save and the map")
-check(shown("Trailer kaufen") and shown("Bootsanhänger verkauft, $28.000 aufs Konto."), "back on the main page after selling")
+check(shown("Trailer kaufen") and shown("Bootsanhänger verkauft, " .. CORE.format_price(BOAT_REFUND) .. " aufs Konto."), "back on the main page after selling")
 
 -- 12. B goes back page by page and closes the app; the phone stays out
 pad("A") -- shop
@@ -1896,7 +1901,7 @@ pad("RB")
 check(W.menu_open and W.menu_rows[1] == "Trailer kaufen" and W.menu_rows[2] == "Meine Trailer (0)",
     "list menu when nothing can be drawn")
 press(ACCEPT)
-check(W.menu_open and string.find(W.menu_rows[3] or "", "Bootsanhänger  $35.000", 1, true) ~= nil, "shop as a list")
+check(W.menu_open and string.find(W.menu_rows[3] or "", "Bootsanhänger  " .. CORE.format_price(BOAT_PRICE), 1, true) ~= nil, "shop as a list")
 press(CANCEL)
 check(not W.menu_open, "B closes the list")
 tick(2)
@@ -2360,7 +2365,7 @@ phone(true)
 pad("RB")
 tick(3)
 pad("A") -- shop
-pad("A") -- the small trailer, $15.000
+pad("A") -- the small trailer
 tick(2)
 check(shown_part("Nicht genug Geld auf dem Konto") and W.disk.pay == nil, "too little on the account: the app tells the player")
 check(#saved() == n0 and W.charges == 0 and W.cash == 1000, "too little on the account: nothing bought, nothing taken")
@@ -2384,8 +2389,8 @@ W.cash_plugin = true
 
 buy_small()
 seconds(1)
-check(#saved() == n0 + 1 and W.cash == 500000 - 15000 and W.charges == 1, "paid, bought")
-check(not shown_part("Trailer Hoes") or not shown_part("$15.000 →"), "0.4.2: no money notice of the app's own: the game shows its own")
+check(#saved() == n0 + 1 and W.cash == 500000 - SMALL_PRICE and W.charges == 1, "paid, bought")
+check(not shown_part("Trailer Hoes") or not shown_part(CORE.format_price(SMALL_PRICE) .. " →"), "0.4.2: no money notice of the app's own: the game shows its own")
 check((W.vise_bookings or 0) == 0, "and nothing booked through VISE")
 W.cash, W.charges = 500000, 0
 n0 = #saved()
@@ -2440,9 +2445,9 @@ W.cash_seen = if type(W.disk.cash) == "table" then W.disk.cash.cash_n else nil
 n0 = #saved()
 buy_small()
 tick(3)
-check(#saved() == n0 + 1 and W.cash == 485000 and W.game_booked == 1, "0.4.2: the purchase is booked by the game (the plugin)")
+check(#saved() == n0 + 1 and W.cash == 500000 - SMALL_PRICE and W.game_booked == 1, "0.4.2: the purchase is booked by the game (the plugin)")
 local req = W.last_book or {}
-check(req.delta == -15000 and type(req.ped) == "string" and #req.ped == 32 and type(req.n) == "number",
+check(req.delta == -SMALL_PRICE and type(req.ped) == "string" and #req.ped == 32 and type(req.n) == "number",
     "0.4.4: the app sent the plugin the amount and the player's ped over the event bus")
 local before_sale = W.cash
 sell_nearest()
@@ -2466,18 +2471,19 @@ W.limit = 100000
 pay_load()
 W.cash, W.charges, W.game_booked = 60000, 0, 0
 n0 = #saved()
-buy_small() -- $15.000: $45.000 left
+buy_small() -- the price is taken, buying is not limited
 tick(3)
-check(#saved() == n0 + 1 and W.cash == 45000, "account limit: buying is not limited")
-W.cash = 90000
+check(#saved() == n0 + 1 and W.cash == 60000 - SMALL_PRICE, "account limit: buying is not limited")
+local refused_cash = W.limit - SMALL_REFUND + 1
+W.cash = refused_cash
 sell_nearest()
 tick(3)
-check(#saved() == n0 + 1 and W.cash == 90000 and string.find(sold_note .. " " .. table.concat(W.hints, " "), "Konto ist voll", 1, true) ~= nil,
+check(#saved() == n0 + 1 and W.cash == refused_cash and string.find(sold_note .. " " .. table.concat(W.hints, " "), "Konto ist voll", 1, true) ~= nil,
     "account limit: a sale past the limit is refused and the player is told")
 W.cash = 50000
 sell_nearest()
 tick(3)
-check(#saved() == n0 and W.cash == 62000, "account limit: within the limit it is sold")
+check(#saved() == n0 and W.cash == 50000 + SMALL_REFUND, "account limit: within the limit it is sold")
 W.limit = nil
 W.cash, W.charges = 500000, 0
 W.cash, W.charges = 500000, 0
